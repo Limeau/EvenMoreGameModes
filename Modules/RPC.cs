@@ -104,7 +104,7 @@ namespace EvenMoreGameModes
                     if (!AmongUsClient.Instance.AmHost) break;
                     if (reader.ReadString() != Main.CurrentVersion)
                     {
-                        Utils.SendChat(__instance.Data.PlayerName + " was kicked for having other version of More Gamemodes.", "AutoKick");
+                        Utils.SendChat(__instance.Data.PlayerName + " was kicked for having other version of EMGM", "AutoKick");
                         AmongUsClient.Instance.KickPlayer(__instance.GetClientId(), false);
                     }
                     else

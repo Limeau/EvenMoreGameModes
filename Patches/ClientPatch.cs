@@ -45,7 +45,7 @@ namespace EvenMoreGameModes
             {
                 OptionItem.SyncAllOptions();
                 if (clientData != null && clientData.Character != null)
-                    clientData.Character.RpcSendMessage("Welcome to your EMGM lobby! This is mod that addes new gamemodes, the continuation of More Gamemodes. Type '/h gm' to see current gamemode description and '/n' to see current options. You can also type '/cm' to see other commands. Have fun playing these new gamemodes! There also new roles in classic games, you can type '/r' to see all of them! This lobby uses More Gamemodes v" + Main.CurrentVersion + "! You can play without mod installed!\n\nDiscord:https://discord.gg/Fwfhe28A2D\nGithub:https://github.com/Limeau/EvenEvenMoreGameModes", "Welcome");
+                    clientData.Character.RpcSendMessage("Welcome to your EMGM lobby! This is mod that addes new gamemodes, the continuation of More Gamemodes. Type '/h gm' to see current gamemode description and '/n' to see current options. You can also type '/cm' to see other commands. Have fun playing these new gamemodes! There also new roles in classic games, you can type '/r' to see all of them! This lobby uses Even More Game Modes " + Main.CurrentVersion + "! You can play without mod installed!\n\nDiscord:https://discord.gg/Fwfhe28A2D\nGithub:https://github.com/Limeau/EvenEvenMoreGameModes", "Welcome");
             }, 2f, "Welcome Message");
             return true;
         }
@@ -170,12 +170,12 @@ namespace EvenMoreGameModes
                 AntiCheat.Init();
                 PlayerTagManager.Initialize();
                 PlayerTagManager.PlayersWithTags.Add(new ModdedPlayerTag(PlayerControl.LocalPlayer.GetClient().FriendCode, "00ff00", "#Host"));
-                PlayerControl.LocalPlayer.RpcSendMessage("You are new host! Now this lobby is modded with More Gamemodes v" + Main.CurrentVersion + "!", "Host");
+                PlayerControl.LocalPlayer.RpcSendMessage("You are new host! Now this lobby is modded with Even More Game Modes " + Main.CurrentVersion + "!", "Host");
                 foreach (var pc in PlayerControl.AllPlayerControls)
                 {
                     pc.RpcSetName(Main.StandardNames[pc.PlayerId]);
                     if (!pc.AmOwner)
-                        pc.RpcSendMessage("Welcome to More Gamemodes lobby! This is mod that addes new gamemodes. Type '/h gm' to see current gamemode description and '/n' to see current options. You can also type '/cm' to see other commands. Have fun playing these new gamemodes! There also new roles in classic games, you can type '/r' to see all of them! This lobby uses More Gamemodes v" + Main.CurrentVersion + "! You can play without mod installed!\n\nDiscord:https://discord.gg/jJe5kPpbFJ\nGithub:https://github.com/Rabek009/EvenMoreGameModes", "Welcome");
+                        pc.RpcSendMessage("Welcome to your EMGM lobby! This is mod that adds new gamemodes. Type '/h gm' to see current gamemode description and '/n' to see current options. You can also type '/cm' to see other commands. Have fun playing these new gamemodes! There also new roles in classic games, you can type '/r' to see all of them! This lobby uses Even More Game Modes" + Main.CurrentVersion + "! You can play without mod installed!\n\nDiscord:https://discord.gg/jJe5kPpbFJ\nGithub:https://github.com/Rabek009/EvenMoreGameModes", "Welcome");
                 }
                 PlayerControl.LocalPlayer.RpcRequestVersionCheck();
             }

@@ -9,7 +9,7 @@ using System.Text;
 using AmongUs.Data;
 using InnerNet;
 using AmongUs.InnerNet.GameDataMessages;
-
+using Il2CppSystem.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace EvenMoreGameModes
@@ -17,6 +17,9 @@ namespace EvenMoreGameModes
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
     class SendChatPatch
     {
+        public static Dictionary<int, int> GmVotes;
+        public static List<PlayerControl> GmVoters;
+        public static bool IsPollActive = false;
         public static bool Prefix(ChatController __instance)
         {
             var text = __instance.freeChatField.Text;
@@ -625,6 +628,315 @@ namespace EvenMoreGameModes
                     GameOptionsManager.Instance.GameHostOptions = GameOptionsManager.Instance.CurrentGameOptions;
 		            GameManager.Instance.LogicOptions.SyncOptions();
                     break;
+                case "/gmpoll":
+                    bool gameStarted = AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started || AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Ended;
+                    canceled = true;
+                    if (gameStarted) break;
+                    GmVotes = new Dictionary<int, int>();
+                    GmVoters = new List<PlayerControl>();
+                    GmVotes[0] = 0;
+                    GmVotes[1] = 0;
+                    GmVotes[2] = 0;
+                    GmVotes[3] = 0;
+                    GmVotes[4] = 0;
+                    GmVotes[5] = 0;
+                    GmVotes[6] = 0;
+                    GmVotes[7] = 0;
+                    GmVotes[8] = 0;
+                    GmVotes[9] = 0;
+                    GmVotes[10] = 0;
+                    GmVotes[11] = 0;
+                    GmVotes[12] = 0;
+                    GmVotes[13] = 0;
+                    GmVotes[14] = 0;
+                    IsPollActive = true;
+
+                    string stringa = "The Game Mode poll has been activated. Results will be final in 60 seconds.\n\n";
+                    stringa += "/pv A - Classic (Don't vote for this!)\n";
+                    stringa += "/pv B - Hide and Seek\n";
+                    stringa += "/pv C - Shift and Seek\n";
+                    stringa += "/pv D - Bomb Tag\n";
+                    stringa += "/pv E - Random Items\n";
+                    stringa += "/pv F - Battle Royale\n";
+                    stringa += "/pv G - Speedrun\n";
+                    stringa += "/pv H - Paint Battle\n";
+                    stringa += "/pv I - Kill or Die\n";
+                    stringa += "/pv J - Zombies\n";
+                    stringa += "/pv K - Jailbreak\n";
+                    stringa += "/pv L - Deathrun\n";
+                    stringa += "/pv M - Base Wars\n";
+                    stringa += "/pv N - Freeze Tag\n";
+                    stringa += "/pv O - Color Wars\n";
+                    Utils.SendChat(stringa, "GAME MODE POLL");
+
+                    _ = new LateTask(() =>
+                    {
+                        string stringb = "45 seconds until the poll ends, current standings:\n\n";
+
+                        stringb += $"/pv A - Classic (Why did you vote for this?) - {GmVotes[0]}\n";
+                        stringb += $"/pv B - Hide and Seek - {GmVotes[1]}\n";
+                        stringb += $"/pv C - Shift and Seek - {GmVotes[2]}\n";
+                        stringb += $"/pv D - Bomb Tag - {GmVotes[3]}\n";
+                        stringb += $"/pv E - Random Items - {GmVotes[4]}\n";
+                        stringb += $"/pv F - Battle Royale - {GmVotes[5]}\n";
+                        stringb += $"/pv G - Speedrun - {GmVotes[6]}\n";
+                        stringb += $"/pv H - Paint Battle - {GmVotes[7]}\n";
+                        stringb += $"/pv I - Kill or Die - {GmVotes[8]}\n";
+                        stringb += $"/pv J - Zombies - {GmVotes[9]}\n";
+                        stringb += $"/pv K - Jailbreak - {GmVotes[10]}\n";
+                        stringb += $"/pv L - Deathrun - {GmVotes[11]}\n";
+                        stringb += $"/pv M - Base Wars - {GmVotes[12]}\n";
+                        stringb += $"/pv N - Freeze Tag - {GmVotes[13]}\n";
+                        stringb += $"/pv O - Color Wars - {GmVotes[14]}\n";
+
+                        Utils.SendChat(stringb, "GAME MODE POLL");
+                    }, 15f, "gmpoll reminder 1");
+
+                    _ = new LateTask(() =>
+                    {
+                        string stringb = "30 seconds until the poll ends, current standings:\n\n";
+
+                        stringb += $"/pv A - Classic (Why did you vote for this?) - {GmVotes[0]}\n";
+                        stringb += $"/pv B - Hide and Seek - {GmVotes[1]}\n";
+                        stringb += $"/pv C - Shift and Seek - {GmVotes[2]}\n";
+                        stringb += $"/pv D - Bomb Tag - {GmVotes[3]}\n";
+                        stringb += $"/pv E - Random Items - {GmVotes[4]}\n";
+                        stringb += $"/pv F - Battle Royale - {GmVotes[5]}\n";
+                        stringb += $"/pv G - Speedrun - {GmVotes[6]}\n";
+                        stringb += $"/pv H - Paint Battle - {GmVotes[7]}\n";
+                        stringb += $"/pv I - Kill or Die - {GmVotes[8]}\n";
+                        stringb += $"/pv J - Zombies - {GmVotes[9]}\n";
+                        stringb += $"/pv K - Jailbreak - {GmVotes[10]}\n";
+                        stringb += $"/pv L - Deathrun - {GmVotes[11]}\n";
+                        stringb += $"/pv M - Base Wars - {GmVotes[12]}\n";
+                        stringb += $"/pv N - Freeze Tag - {GmVotes[13]}\n";
+                        stringb += $"/pv O - Color Wars - {GmVotes[14]}\n";
+
+                        Utils.SendChat(stringb, "GAME MODE POLL");
+                    }, 30f, "gmpoll reminder 2");
+
+                    _ = new LateTask(() =>
+                    {
+                        string stringb = "15 seconds until the poll ends, current standings:\n\n";
+
+                        stringb += $"/pv A - Classic (Why did you vote for this?) - {GmVotes[0]}\n";
+                        stringb += $"/pv B - Hide and Seek - {GmVotes[1]}\n";
+                        stringb += $"/pv C - Shift and Seek - {GmVotes[2]}\n";
+                        stringb += $"/pv D - Bomb Tag - {GmVotes[3]}\n";
+                        stringb += $"/pv E - Random Items - {GmVotes[4]}\n";
+                        stringb += $"/pv F - Battle Royale - {GmVotes[5]}\n";
+                        stringb += $"/pv G - Speedrun - {GmVotes[6]}\n";
+                        stringb += $"/pv H - Paint Battle - {GmVotes[7]}\n";
+                        stringb += $"/pv I - Kill or Die - {GmVotes[8]}\n";
+                        stringb += $"/pv J - Zombies - {GmVotes[9]}\n";
+                        stringb += $"/pv K - Jailbreak - {GmVotes[10]}\n";
+                        stringb += $"/pv L - Deathrun - {GmVotes[11]}\n";
+                        stringb += $"/pv M - Base Wars - {GmVotes[12]}\n";
+                        stringb += $"/pv N - Freeze Tag - {GmVotes[13]}\n";
+                        stringb += $"/pv O - Color Wars - {GmVotes[14]}\n";
+
+                        Utils.SendChat(stringb, "GAME MODE POLL");
+                    }, 45f, "gmpoll reminder 3");
+
+                    _ = new LateTask(() =>
+                    {
+                        int votecount = 0;
+                        List<int> voted = new();
+
+                        foreach (var entry in GmVotes)
+                        {
+                            if (entry.Value > votecount)
+                            {
+                                votecount = entry.Value;
+                                voted.Clear();
+                                voted.Add(entry.Key);
+                            }
+                            else if (entry.Value >= votecount) voted.Add(entry.Key);
+                        }
+
+                        string stringb = "";
+                        if (voted.Count == 1)
+                        {
+                            string winner = "";
+                            switch (voted[0])
+                            {
+                                case 0:
+                                    winner = "Standard (Why?)";
+                                    break;
+                                case 1:
+                                    winner = "Hide and Seek";
+                                    break;
+                                case 2:
+                                    winner = "Shift and Seek";
+                                    break;
+                                case 3:
+                                    winner = "Bomb Tag";
+                                    break;
+                                case 4:
+                                    winner = "Random Items";
+                                    break;
+                                case 5:
+                                    winner = "Battle Royale";
+                                    break;
+                                case 6:
+                                    winner = "Speedrun";
+                                    break;
+                                case 7:
+                                    winner = "Paint Battle";
+                                    break;
+                                case 8:
+                                    winner = "Kill or Die";
+                                    break;
+                                case 9:
+                                    winner = "Zombies";
+                                    break;
+                                case 10:
+                                    winner = "Jailbreak";
+                                    break;
+                                case 11:
+                                    winner = "Deathrun";
+                                    break;
+                                case 12:
+                                    winner = "Base Wars";
+                                    break;
+                                case 13:
+                                    winner = "Freeze Tag";
+                                    break;
+                                case 14:
+                                    winner = "Color Wars";
+                                    break;
+                            }
+                            stringb = $"Gmpoll is over, the winner was <b>{winner}</b>";
+                            Options.Gamemode.SetValue(voted[0]);
+                        }
+                        else
+                        {
+                            stringb = "Welp, it was a tie, guess we will have to vote again!\n The tie was between:";
+                            List<string> tied = new();
+
+                            foreach (var i in voted) switch (i)
+                            {
+                                case 0:
+                                    tied.Add("Standard (Why?)");
+                                    break;
+                                case 1:
+                                    tied.Add("Hide and Seek");
+                                    break;
+                                case 2:
+                                    tied.Add("Shift and Seek");
+                                    break;
+                                case 3:
+                                    tied.Add("Bomb Tag");
+                                    break;
+                                case 4:
+                                    tied.Add("Random Items");
+                                    break;
+                                case 5:
+                                    tied.Add("Battle Royale");
+                                    break;
+                                case 6:
+                                    tied.Add("Speedrun");
+                                    break;
+                                case 7:
+                                    tied.Add("Paint Battle");
+                                    break;
+                                case 8:
+                                    tied.Add("Kill or Die");
+                                    break;
+                                case 9:
+                                    tied.Add("Zombies");
+                                    break;
+                                case 10:
+                                    tied.Add("Jailbreak");
+                                    break;
+                                case 11:
+                                    tied.Add("Deathrun");
+                                    break;
+                                case 12:
+                                    tied.Add("Base Wars");
+                                    break;
+                                case 13:
+                                    tied.Add("Freeze Tag");
+                                    break;
+                                case 14:
+                                    tied.Add("Color Wars");
+                                    break;
+                            }
+
+                            foreach (var str in tied)
+                            {
+                                stringb += "\n<b>";
+                                stringb += str;
+                                stringb += "</b>";
+                            }
+                        }
+
+                        Utils.SendChat(stringb, "GAME MODE POLL");
+
+                        GmVotes.Clear();
+                        GmVoters.Clear();
+                        IsPollActive = false;
+                    }, 60f, "gmpoll end");
+
+                    break;
+                case "/pv":
+                    bool gameStartedpv = AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started || AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Ended;
+                    canceled = true;
+                    if (gameStartedpv) break;
+                    if (!IsPollActive) break;
+                    if (args.Length < 2) break;
+                    if (GmVoters.Contains(PlayerControl.LocalPlayer)) break;
+                    switch (args[1].ToLower())
+                    {
+                        case "a":
+                            GmVotes[0] += 1;
+                            break;
+                        case "b":
+                            GmVotes[1] += 1;
+                            break;
+                        case "c":
+                            GmVotes[2] += 1;
+                            break;
+                        case "d":
+                            GmVotes[3] += 1;
+                            break;
+                        case "e":
+                            GmVotes[4] += 1;
+                            break;
+                        case "f":
+                            GmVotes[5] += 1;
+                            break;
+                        case "g":
+                            GmVotes[6] += 1;
+                            break;
+                        case "h":
+                            GmVotes[7] += 1;
+                            break;
+                        case "i":
+                            GmVotes[8] += 1;
+                            break;
+                        case "j":
+                            GmVotes[9] += 1;
+                            break;
+                        case "k":
+                            GmVotes[10] += 1;
+                            break;
+                        case "l":
+                            GmVotes[11] += 1;
+                            break;
+                        case "m":
+                            GmVotes[12] += 1;
+                            break;
+                        case "n":
+                            GmVotes[13] += 1;
+                            break;
+                        case "o":
+                            GmVotes[14] += 1;
+                            break;
+                    }
+                    GmVoters.Add(PlayerControl.LocalPlayer);
+                    break;
+
                 case "/gm":
                 case "/gamemode":
                     canceled = true;
@@ -1777,6 +2089,63 @@ namespace EvenMoreGameModes
                             break;
                     }
                     break;
+                case "/pv":
+                    bool gameStartedpv = AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started || AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Ended;
+                    canceled = true;
+                    if (gameStartedpv) break;
+                    if (!IsPollActive) break;
+                    if (args.Length < 2) break;
+                    if (GmVoters.Contains(player)) break;
+                    switch (args[1].ToLower())
+                    {
+                        case "a":
+                            GmVotes[0] += 1;
+                            break;
+                        case "b":
+                            GmVotes[1] += 1;
+                            break;
+                        case "c":
+                            GmVotes[2] += 1;
+                            break;
+                        case "d":
+                            GmVotes[3] += 1;
+                            break;
+                        case "e":
+                            GmVotes[4] += 1;
+                            break;
+                        case "f":
+                            GmVotes[5] += 1;
+                            break;
+                        case "g":
+                            GmVotes[6] += 1;
+                            break;
+                        case "h":
+                            GmVotes[7] += 1;
+                            break;
+                        case "i":
+                            GmVotes[8] += 1;
+                            break;
+                        case "j":
+                            GmVotes[9] += 1;
+                            break;
+                        case "k":
+                            GmVotes[10] += 1;
+                            break;
+                        case "l":
+                            GmVotes[11] += 1;
+                            break;
+                        case "m":
+                            GmVotes[12] += 1;
+                            break;
+                        case "n":
+                            GmVotes[13] += 1;
+                            break;
+                        case "o":
+                            GmVotes[14] += 1;
+                            break;
+                    }
+                    GmVoters.Add(player);
+                    break;
                 case "/name":
                     canceled = true;
                     if (!Options.CanUseNameCommand.GetBool())
@@ -2598,7 +2967,7 @@ namespace EvenMoreGameModes
                     {
                         if (pc.AmOwner)
                         {
-                            player.SetName(Utils.ColorString(Color.blue, "MGM.SystemMessage." + title));
+                            player.SetName(Utils.ColorString(Color.blue, title));
                             SendingSystemMessage = true;
                             DestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, msg);
                             SendingSystemMessage = false;
@@ -2635,7 +3004,7 @@ namespace EvenMoreGameModes
                                 PlayerControl.AllPlayerControls.Remove(playerControl);
                             sender.StartRpc(player.NetId, (byte)RpcCalls.SetName)
                                 .Write(player.Data.NetId)
-                                .Write(Utils.ColorString(Color.blue, "MGM.SystemMessage." + title))
+                                .Write(Utils.ColorString(Color.blue, title))
                                 .EndRpc();
                             sender.StartRpc(playerControl.NetId, (byte)RpcCalls.SendChat)
                                 .Write(msg)
@@ -2664,7 +3033,7 @@ namespace EvenMoreGameModes
                 {
                     if (pc.AmOwner)
                     {
-                        player.SetName(Utils.ColorString(Color.blue, "MGM.SystemMessage." + title));
+                        player.SetName(Utils.ColorString(Color.blue, title));
                         SendingSystemMessage = true;
                         DestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, msg);
                         SendingSystemMessage = false;
@@ -2677,7 +3046,7 @@ namespace EvenMoreGameModes
                         sender.StartMessage(clientId2);
                         sender.StartRpc(player.NetId, (byte)RpcCalls.SetName)
                             .Write(player.Data.NetId)
-                            .Write(Utils.ColorString(Color.blue, "MGM.SystemMessage." + title))
+                            .Write(Utils.ColorString(Color.blue, title))
                             .EndRpc();
                         sender.StartRpc(player.NetId, (byte)RpcCalls.SendChat)
                             .Write(msg)

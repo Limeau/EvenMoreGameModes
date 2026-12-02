@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Linq;
+using HarmonyLib;
 using UnityEngine;
 using Il2CppSystem.Collections.Generic;
 
@@ -126,5 +127,17 @@ namespace EvenMoreGameModes
             }
             return true;
         }
+    }
+}
+
+[HarmonyPatch(typeof(HudManager), nameof(HudManager.Start))]
+public static class HudManagerPatch
+{
+    public static void Postfix(HudManager __instance)
+    {
+        __instance.Chat.chatButton.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == "Background").ToList().ForEach(r => r.color = new Color32(22, 167, 31, byte.MaxValue));
+        __instance.SettingsButton.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == "Background").ToList().ForEach(r => r.color = new Color32(22, 167, 31, byte.MaxValue));
+        __instance.MatchInfoButton.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == "Background").ToList().ForEach(r => r.color = new Color32(22, 167, 31, byte.MaxValue));
+        FriendsListManager.Instance.FriendsListButton.Button.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == "background").ToList().ForEach(r => r.color = new Color32(22, 167, 31, byte.MaxValue));
     }
 }

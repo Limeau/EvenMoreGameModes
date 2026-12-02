@@ -42,7 +42,7 @@ namespace EvenMoreGameModes
                 }
                 __instance.text.text += Utils.ColorString(Color.yellow, "\nFPS: " + FPSGame);
             }
-            __instance.text.text += Utils.ColorString(Color.green, "\nEven More Game Modes v" + Main.CurrentVersion);
+            __instance.text.text += Utils.ColorString(Color.green, "\nEven More Game Modes " + Main.CurrentVersion);
         }
     }
 }

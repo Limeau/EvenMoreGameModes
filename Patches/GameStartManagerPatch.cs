@@ -1,5 +1,7 @@
 ﻿using HarmonyLib;
 using AmongUs.GameOptions;
+using System.Linq;
+using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Hazel;
@@ -7,14 +9,76 @@ using InnerNet;
 
 namespace EvenMoreGameModes
 {
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
-    public static class GameStartManagerUpdatePatch
+
+
+[HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
+public static class GameStartManagerPatch
+{
+    private static PassiveButton cancelButton;
+
+    public static void Postfix(GameStartManager __instance)
     {
-        public static void Prefix(GameStartManager __instance)
+        MapIconByName dleksMap = new()
         {
-            __instance.MinPlayers = 1;
+            Name = MapNames.Dleks,
+            MapIcon = __instance.AllMapIcons[0].MapIcon,
+            MapImage = __instance.AllMapIcons[0].MapImage,
+            NameImage = __instance.AllMapIcons[0].NameImage,
+        };
+        __instance.AllMapIcons.Insert(3, dleksMap);
+
+        __instance.LobbyInfoPane.InfoPaneBackground.color = new Color32(22, 167, 31, byte.MaxValue);
+        __instance.StartButton.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color32(11, 84, 15, byte.MaxValue);
+        __instance.StartButton.activeSprites.GetComponent<SpriteRenderer>().color = new Color32(11, 84, 15, byte.MaxValue);
+        __instance.StartButton.activeTextColor = Color.white;
+        __instance.StartButton.inactiveTextColor = Color.white;
+        __instance.GetComponentsInChildren<SpriteRenderer>(true).Where(r => r.name == "Shine").ToList().ForEach(r => r.enabled = false);
+        MainMenuManagerStartPatch.SetButtonColor(__instance.EditButton);
+        MainMenuManagerStartPatch.SetButtonColor(__instance.HostViewButton);
+
+        cancelButton = UnityEngine.Object.Instantiate(__instance.StartButton, __instance.transform);
+        cancelButton.name = "CancelButton";
+        var cancelLabel = cancelButton.buttonText;
+        cancelLabel.DestroyTranslator();
+        cancelLabel.text = "";
+        var cancelButtonInactiveRenderer = cancelButton.inactiveSprites.GetComponent<SpriteRenderer>();
+        cancelButtonInactiveRenderer.color = new(0.8f, 0f, 0f, 1f);
+        var cancelButtonActiveRenderer = cancelButton.activeSprites.GetComponent<SpriteRenderer>();
+        cancelButtonActiveRenderer.color = Color.red;
+        var cancelButtonInactiveShine = cancelButton.inactiveSprites.transform.Find("Shine");
+        if (cancelButtonInactiveShine)
+        {
+            cancelButtonInactiveShine.gameObject.SetActive(false);
         }
+
+        cancelButton.transform.localScale = __instance.StartButton.transform.localScale;
+        cancelButton.activeTextColor = cancelButton.inactiveTextColor = Color.white;
+        cancelButton.OnClick = new();
+        cancelButton.OnClick.AddListener((UnityEngine.Events.UnityAction)(() =>
+        {
+            __instance.ResetStartState();
+            cancelButton.gameObject.SetActive(false);
+            __instance.StartButton.gameObject.SetActive(true);
+        }));
+
+        __instance.StartButton.OnClick.AddListener((UnityEngine.Events.UnityAction)(() =>
+        {
+            __instance.StartButton.gameObject.SetActive(false);
+            cancelButton.gameObject.SetActive(true);
+        }));
+
+        cancelButton.gameObject.SetActive(false);
     }
+}
+
+[HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
+public static class GameStartManagerUpdatePatch
+{
+    public static void Prefix(GameStartManager __instance)
+    {
+        __instance.MinPlayers = 1;
+    }
+}
     [HarmonyPatch(typeof(IGameOptionsExtensions), nameof(IGameOptionsExtensions.GetAdjustedNumImpostors))]
     class GetAdjustedNumImpostorsPatch
     {
@@ -55,7 +119,7 @@ namespace EvenMoreGameModes
                     maps.Add(4);
                     maps.Add(5);
                 }
-                var rand = new Random();
+                var rand = new System.Random();
                 byte map = maps[rand.Next(0, maps.Count)];
                 GameOptionsManager.Instance.CurrentGameOptions.SetByte(ByteOptionNames.MapId, map);
             }
@@ -102,22 +166,6 @@ namespace EvenMoreGameModes
 			msg.Recycle();
 			__instance.FinallyBegin();
 		}
-    }
-
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
-    class GameStartManagerStartPatch
-    {
-        public static void Prefix(GameStartManager __instance)
-        {
-            MapIconByName dleksMap = new()
-            {
-                Name = MapNames.Dleks,
-                MapIcon = __instance.AllMapIcons[0].MapIcon,
-                MapImage = __instance.AllMapIcons[0].MapImage,
-                NameImage = __instance.AllMapIcons[0].NameImage,
-            };
-            __instance.AllMapIcons.Insert(3, dleksMap);
-        }
     }
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.UpdateMapImage))]
